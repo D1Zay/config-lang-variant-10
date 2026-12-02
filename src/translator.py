@@ -2,7 +2,7 @@
 
 import json
 from lark import Transformer, v_args
-from lark.exceptions import LarkError
+from lark.exceptions import LarkError, VisitError
 from src.grammar import create_parser
 
 BINARY_BASE = 2
@@ -59,9 +59,11 @@ def translate_to_data(source_text):
     parser = create_parser()
     try:
         tree = parser.parse(source_text)
+        return ConfigTransformer().transform(tree)
+    except VisitError as exc:
+        raise ConfigSyntaxError(str(exc.orig_exc)) from exc
     except LarkError as exc:
         raise ConfigSyntaxError(str(exc)) from exc
-    return ConfigTransformer().transform(tree)
 
 
 def translate_to_json(source_text):
